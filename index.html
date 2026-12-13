@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Break Calc">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Loudpack Break Calc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080c;--panel:#10131c;--line:#232a3d;--ink:#f3f4f8;--mute:#9aa3b8;--red:#ff2b3a;--blue:#2fb8ff;--gold:#ffc83a;--green:#3ef08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Permanent Marker",Barlow,sans-serif;font-weight:400;margin:0;line-height:1.05}
+input,select,button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:radial-gradient(120% 140% at 0% 0%,#0b2a44 0%,var(--bg) 55%);border-bottom:2px solid var(--blue);box-shadow:0 0 24px #2fb8ff55}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+h1{font-size:clamp(30px,5vw,46px);color:#fff;text-shadow:0 0 14px #2fb8ffaa,3px 3px 0 #000}
+h1 b{color:var(--red);font-weight:400}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{background:#151a27;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.presets button:hover,.presets button:focus-visible{border-color:var(--blue);outline:none;box-shadow:0 0 12px #2fb8ff66}
+</style>
+<header><div class="wrap">
+  <h1>Loudpack <b>Break</b> Calc</h1>
+  <div class="presets" id="presets"></div>
+</div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;padding-block:20px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:24px;margin-bottom:12px;color:#fff}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{color:var(--blue);font-weight:800;font-size:14px;margin-bottom:6px}
+label{display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:center;gap:10px;padding:5px 0;color:var(--mute);font-size:15px}
+label input{background:#0a0d14;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;text-align:right;width:100%}
+label input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px #2fb8ff44}
+.hint{font-size:13px;color:var(--mute);margin:2px 0 0}
+</style>
+<main class="wrap">
+<section class="card" aria-label="Inputs">
+  <h2>Show setup</h2>
+  <fieldset><legend>Sales</legend>
+    <label>Spots / orders sold <input id="n" type="number" inputmode="decimal" min="0" step="1"></label>
+    <label>Avg price per spot ($) <input id="p" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <label>Avg buyer sales tax (%) <input id="t" type="number" inputmode="decimal" min="0" step="0.1"></label>
+  </fieldset>
+  <fieldset><legend>Whatnot fees</legend>
+    <label>Commission (%) <input id="c" type="number" inputmode="decimal" min="0" step="0.1"></label>
+    <label>Processing (%) <input id="pp" type="number" inputmode="decimal" min="0" step="0.1"></label>
+    <label>Per-order fee ($) <input id="pf" type="number" inputmode="decimal" min="0" step="0.01"></label>
+  </fieldset>
+  <fieldset><legend>Shipping &amp; giveaways</legend>
+    <label>Shipments (buyers + givvy winners) <input id="sh" type="number" inputmode="decimal" min="0" step="1"></label>
+    <label>Buyer-paid shipping / shipment ($) <input id="bs" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <label>You pay / shipment ($) <input id="ss" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <label>Giveaways run <input id="gn" type="number" inputmode="decimal" min="0" step="1"></label>
+    <label>Product cost / giveaway ($) <input id="gc" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <p class="hint">"You pay" = label cost minus what the buyer paid for shipping. Check Shipment → Seller paid shipping.</p>
+  </fieldset>
+  <fieldset><legend>Product</legend>
+    <label>Cost of product broken ($) <input id="pc" type="number" inputmode="decimal" min="0" step="0.01"></label>
+  </fieldset>
+</section>
+
+<style>
+.right{display:grid;gap:20px;align-content:start}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:#0a0d14;border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat span{display:block;color:var(--mute);font-size:14px}
+.stat strong{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1}
+.stat.big{border-color:var(--blue);box-shadow:0 0 18px #2fb8ff33}
+.stat small{color:var(--mute);font-size:13px}
+.good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:6px 0 12px;background:#0a0d14}
+.bar i{display:block;height:100%}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:15px}
+.row .sw{width:14px;height:14px;border-radius:3px}
+.row em{font-style:normal;color:var(--mute);min-width:52px;text-align:right}
+.row b{min-width:80px;text-align:right}
+.ladder .row{grid-template-columns:52px minmax(0,1fr) 64px}
+.track{height:18px;background:#0a0d14;border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:6px}
+.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+footer{color:var(--mute);font-size:13px;padding:0 0 24px}
+</style>
+<div class="right">
+  <section class="card" aria-label="Results">
+    <h2>Your payout</h2>
+    <div class="hero">
+      <div class="stat"><span>Gross sales</span><strong id="oS"></strong><small id="oSa"></small></div>
+      <div class="stat big"><span>Net payout</span><strong id="oN"></strong><small id="oNa"></small></div>
+      <div class="stat"><span>Profit after product</span><strong id="oP"></strong><small id="oPa"></small></div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Where the money goes">
+    <h2>Where every dollar goes</h2>
+    <div class="bar" id="bar"></div>
+    <div class="rows" id="rows"></div>
+  </section>
+
+  <section class="card" aria-label="Spot price targets">
+    <h2>Price your spots</h2>
+    <div class="targets">
+      <div class="stat"><span>Break-even spot price</span><strong id="tBE"></strong><small>covers product + all fees</small></div>
+      <div class="stat"><span>Spot price for 2× product</span><strong id="t2x"></strong><small>profit = product cost</small></div>
+      <div class="stat"><span>Fees per spot now</span><strong id="tFee"></strong><small id="tFeeA"></small></div>
+    </div>
+  </section>
+
+  <section class="card ladder" aria-label="Fee by spot price">
+    <h2>What Whatnot takes per spot</h2>
+    <p class="hint" style="margin:-4px 0 10px">Commission + processing + per-order fee, before shipping. The 30¢ is why cheap spots get hit hardest.</p>
+    <div class="rows" id="ladder"></div>
+  </section>
+</div>
+</main>
+<footer class="wrap">US Whatnot rates: 8% commission on sale price; 2.9% + $0.30 per order on the order total (incl. tax and buyer-paid shipping). Fees charged per checkout, even when bundled. Taxes on fees not included.</footer>
+
+<script>
+{
+const ids=['n','p','t','c','pp','pf','sh','bs','ss','gn','gc','pc'];
+const el=id=>document.getElementById(id);
+const presets={
+  'Plan a show':{n:120,p:5,t:7,c:8,pp:2.9,pf:0.30,sh:25,bs:0,ss:1.5,gn:10,gc:1,pc:300},
+  'Dec 12 break':{n:210,p:2.47,t:7,c:8,pp:2.9,pf:0.30,sh:27,bs:0,ss:1.72,gn:0,gc:0,pc:0},
+  'Dec 5 manga':{n:351,p:5.18,t:7,c:8,pp:2.9,pf:0.30,sh:65,bs:0,ss:0.71,gn:0,gc:0,pc:0}
+};
+const KEY='lp-break-calc-v1';
+const money=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=v=>(isFinite(v)?v:0).toFixed(1)+'%';
+const set=v=>{for(const k of ids)el(k).value=v[k]};
+const get=()=>Object.fromEntries(ids.map(k=>[k,Math.max(0,parseFloat(el(k).value)||0)]));
+
+el('presets').innerHTML=Object.keys(presets).map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('');
+el('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){set(presets[b.dataset.k]);calc()}});
+
+function calc(){
+  const v=get(),c=v.c/100,pr=v.pp/100,tx=v.t/100;
+  const S=v.n*v.p;
+  const com=S*c;
+  const proc=pr*(S*(1+tx)+v.sh*v.bs)+v.pf*v.n;
+  const ship=v.sh*v.ss;
+  const giv=v.gn*v.gc;
+  const net=S-com-proc-ship-giv;
+  const profit=net-v.pc;
+  const keep=S?net/S*100:0;
+  el('oS').textContent=money(S);
+  el('oSa').textContent=`${v.n} spots × ${money(v.p)}`;
+  el('oN').textContent=money(net);
+  el('oN').className=keep>=80?'good':keep>=72?'warn':'bad';
+  el('oNa').textContent=`you keep ${pct(keep)} of sales`;
+  el('oP').textContent=money(profit);
+  el('oP').className=profit>=0?'good':'bad';
+  el('oPa').textContent=v.pc?`${pct(v.pc?profit/v.pc*100:0)} return on product`:'enter product cost';
+
+  const parts=[
+    ['You keep',Math.max(net,0),'var(--green)'],
+    ['Commission',com,'var(--red)'],
+    ['Processing 2.9%',proc-v.pf*v.n,'#ff7a45'],
+    ['Per-order 30¢',v.pf*v.n,'var(--gold)'],
+    ['Shipping you pay',ship,'var(--blue)'],
+    ['Giveaway product',giv,'#b06bff']
+  ];
+  const tot=parts.reduce((a,p)=>a+p[1],0)||1;
+  el('bar').innerHTML=parts.map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]}"></i>`).join('');
+  el('rows').innerHTML=parts.map(p=>`<div class="row"><i class="sw" style="background:${p[2]}"></i><span>${p[0]}</span><em>${pct(S?p[1]/S*100:0)}</em><b>${money(p[1])}</b></div>`).join('');
+
+  const k=1-c-pr*(1+tx);
+  const fixed=v.pf*v.n+pr*v.sh*v.bs+ship+giv;
+  const priceFor=target=>v.n&&k>0?(target+fixed)/(v.n*k):0;
+  el('tBE').textContent=v.n?money(priceFor(v.pc)):'—';
+  el('t2x').textContent=v.n&&v.pc?money(priceFor(v.pc*2)):'—';
+  const fee=v.n?(com+proc)/v.n:0;
+  el('tFee').textContent=money(fee);
+  el('tFeeA').textContent=`${pct(v.p?fee/v.p*100:0)} of a ${money(v.p)} spot`;
+
+  const lad=[1,2,3,5,10,20,50].map(p=>{const f=p*c+pr*p*(1+tx)+v.pf;return[p,f,f/p*100]});
+  el('ladder').innerHTML=lad.map(([p,f,r])=>`<div class="row"><b style="text-align:left;min-width:0">$${p}</b><div class="track"><i style="width:${Math.min(r*2,100)}%;background:${r>25?'var(--red)':r>15?'var(--gold)':'var(--green)'}"></i></div><em>${pct(r)}</em></div>`).join('');
+
+  try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}
+}
+
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+set(saved&&typeof saved==='object'?{...presets['Plan a show'],...saved}:presets['Plan a show']);
+document.querySelector('main').addEventListener('input',calc);
+calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
